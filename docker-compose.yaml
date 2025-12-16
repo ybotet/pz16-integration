@@ -1,0 +1,25 @@
+# docker-compose.yml
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: notes_test_db
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: notes_test
+    ports:
+      - "54321:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+      - ./testdata/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U test -d notes_test" ]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  postgres_test_data:
